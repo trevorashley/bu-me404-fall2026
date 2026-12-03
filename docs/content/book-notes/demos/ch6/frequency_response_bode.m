@@ -59,9 +59,18 @@ tiledlayout(2,3,'TileSpacing','compact');
 for k=1:3
     nexttile; semilogx(r,db(abs(F(2*k-1,:))),'LineWidth',1.6); hold on
     semilogx(r,db(abs(F(2*k,:))),'LineWidth',1.6);
-    semilogx(r,db(FA(2*k-1,:)),'k:',r,db(FA(2*k,:)),'k:');
     grid on; ylabel('Magnitude (dB)'); xlabel('Normalized frequency');
-    legend(names(2*k-1:2*k),'Location','best');
+    if k==2
+        % Zoom around the corner so the 3 dB corrections are visible in print.
+        semilogx(r,db(FA(3,:)),'k--',r,db(FA(4,:)),'k--','LineWidth',1.4);
+        semilogx([1 1],db([sqrt(2) 1/sqrt(2)]),'ko','LineStyle','none', ...
+            'MarkerFaceColor','w','MarkerSize',5,'HandleVisibility','off');
+        xlim([.1 10]); ylim([-22 22]);
+        legend('zero','pole','asymptotes','Location','northwest');
+    else
+        semilogx(r,db(FA(2*k-1,:)),'k:',r,db(FA(2*k,:)),'k:');
+        legend(names(2*k-1:2*k),'Location','best');
+    end
 end
 for k=1:3
     nexttile; semilogx(r,FP(2*k-1:2*k,:),'LineWidth',1.6);grid on
@@ -69,6 +78,7 @@ for k=1:3
     if k==2
         hold on; ramp=min(90,max(0,45*(1+log10(r))));
         semilogx(r,ramp,'k--',r,-ramp,'k--','LineWidth',1);
+        xlim([.1 10]);
         legend('zero exact','pole exact','zero ramp','pole ramp','Location','best');
     end
 end

@@ -1,5 +1,5 @@
 function report = frequency_response_steady_state_errors(makeFigures)
-%FREQUENCY_RESPONSE_STEADY_STATE_ERRORS FPE Section 6.1.2, Example 6.7.
+%FREQUENCY_RESPONSE_STEADY_STATE_ERRORS Type 0 step and Type 1 ramp tracking.
 % Requires MATLAB and Control System Toolbox. FALSE computes without figures.
 if nargin < 1, makeFigures = true; end
 s = tf('s');
@@ -44,6 +44,8 @@ xlabel('Frequency (log scale)');ylabel('Linear magnitude');title('Type 0: low-fr
 text(.025,1.2,'Horizontal: 0 dB/decade','FontSize',13);
 annotation(f,'textbox',[.68 .38 .3 .22],'String',{'Unit-step error:','e_{ss} = 1/(1+K_p)'},'EdgeColor','none','FontSize',15);
 saveplot(f,out,'n03_type0_asymptote');
+plot_type0_step_example(out);
+plot_type1_ramp_example(out);
 w = logspace(-2,1,1400);
 f = figure('Color','w','Position',[100 100 1000 580]);
 loglog(w,10./(w.*sqrt(1+w.^2)),'LineWidth',1.8);hold on
@@ -63,6 +65,131 @@ plot(t(1:250:end),report.error(1:250:end),'o','MarkerSize',4);
 yline(.1,'--','LineWidth',1.3);grid on;xlabel('Time (s)');ylabel('Tracking error (output units)');xlim([0 30]);
 title('Example 6.7: unit-ramp error');legend('Exact transient','MATLAB lsim samples','Steady-state error 0.1','Location','northeast');
 saveplot(f,out,'n03_ex607_ramp_error');
+end
+function plot_type0_step_example(out)
+Dc = 5;
+G = tf(3,[1 2]);
+L = Dc*G;
+T = feedback(L,1);
+S = feedback(1,L);
+Kp = dcgain(L);
+plateauDB = 20*log10(Kp);
+w = logspace(-2,3,900);
+loop = squeeze(freqresp(L,w));
+blue = [0.08 0.33 0.52];
+rust = [0.65 0.22 0.07];
+
+% Mark the reading on the low-frequency asymptote, to the left of the pole.
+f = figure('Color','w','Position',[100 100 820 470]);
+tiledlayout(2,1,'TileSpacing','compact','Padding','compact');
+nexttile;
+semilogx(w,20*log10(abs(loop)),'Color',blue,'LineWidth',2); hold on
+semilogx([w(1) 2],[plateauDB plateauDB],'k--','LineWidth',1.1);
+semilogx(.05,plateauDB,'ko','MarkerFaceColor','w','MarkerSize',6);
+text(.05,plateauDB-5,sprintf('  %.1f dB',plateauDB),'VerticalAlignment','top','FontSize',13);
+xline(2,':','2 rad/s','LabelOrientation','horizontal','LabelVerticalAlignment','bottom');
+xlim(w([1 end])); ylim([-40 25]); grid on; ylabel('Magnitude (dB)'); set(gca,'FontSize',13);
+nexttile;
+semilogx(w,angle(loop)*180/pi,'Color',blue,'LineWidth',2); hold on
+xline(2,':'); xlim(w([1 end])); ylim([-95 5]); yticks([-90 -45 0]); grid on
+ylabel('Phase (deg)'); xlabel('Frequency (rad/s)'); set(gca,'FontSize',13);
+saveplot(f,out,'n03_type0_loop_bode');
+
+plot_closed_loop_bode(out,'n03_type0_closed_loop_bode',T,S,w,[-40 5],[-95 65]);
+
+t = linspace(0,.5,600);
+f = figure('Color','w','Position',[100 100 920 315]);
+plot(t,ones(size(t)),'k:','LineWidth',1.8); hold on
+plot(t,step(T,t),'-','Color',blue,'LineWidth',2);
+plot(t,step(S,t),'--','Color',rust,'LineWidth',2);
+% Cap the bracket at the final output and reference levels.
+outputFinal = dcgain(T);
+bracketTime = .36;
+plot(bracketTime*[1 1],[outputFinal 1],'k-','LineWidth',1.3);
+for level = [outputFinal 1]
+    plot(bracketTime+[-.004 .004],[level level],'k-','LineWidth',1.3);
+end
+text(bracketTime+.009,(1+outputFinal)/2,'e_{ss} = 2/17','FontSize',15);
+xlim(t([1 end])); ylim([-.03 1.07]); grid on; xlabel('Time (s)'); ylabel('Amplitude');
+legend('r(t)  reference','y(t)  output','e(t)  error','Location','east');
+set(gca,'FontSize',14);
+saveplot(f,out,'n03_type0_step');
+end
+function plot_type1_ramp_example(out)
+s = tf('s');
+Dc = 10/s;
+G = 2/(s+10);
+L = Dc*G;
+T = feedback(L,1);
+S = feedback(1,L);
+Kv = dcgain(minreal(s*L));  % Evaluate the limit of s*L(s) at the origin.
+blue = [0.08 0.33 0.52];
+rust = [0.65 0.22 0.07];
+w = logspace(-2,2,900);
+loop = squeeze(freqresp(L,w));
+f = figure('Color','w','Position',[100 100 820 475]);
+tiledlayout(2,1,'TileSpacing','compact','Padding','compact');
+nexttile;
+semilogx(w,20*log10(abs(loop)),'-','Color',blue,'LineWidth',2); hold on
+semilogx(w,20*log10(Kv./w),'--','Color',rust,'LineWidth',1.8);
+readAt = [.1 1];
+readingDB = 20*log10(Kv./readAt);
+semilogx([readAt 1],[readingDB(1) readingDB],'k:','LineWidth',1.2);
+semilogx(readAt,readingDB,'ko','MarkerFaceColor','w','MarkerSize',6);
+text(.1,readingDB(1)+3,'26 dB','HorizontalAlignment','center','VerticalAlignment','bottom','FontSize',13);
+text(1.2,readingDB(1)-4,'20 dB drop','FontSize',13);
+text(.90,readingDB(2)-3,'6 dB','HorizontalAlignment','right','VerticalAlignment','top','FontSize',13);
+xline(10,':','10 rad/s','LabelOrientation','horizontal','LabelVerticalAlignment','bottom');
+grid on; xlim(w([1 end])); ylim([-60 50]); ylabel('Magnitude (dB)');
+legend('Loop magnitude','Initial asymptote','Location','southwest'); set(gca,'FontSize',13);
+nexttile;
+semilogx(w,angle(loop)*180/pi,'Color',blue,'LineWidth',2); hold on
+xline(10,':'); xlim(w([1 end])); ylim([-185 -85]); yticks([-180 -135 -90]);
+grid on; ylabel('Phase (deg)'); xlabel('Frequency (rad/s)'); set(gca,'FontSize',13);
+saveplot(f,out,'n03_type1_loop_bode');
+
+plot_closed_loop_bode(out,'n03_type1_closed_loop_bode',T,S,logspace(-1,2,700),[-60 6],[-185 95]);
+
+t = (0:.005:4)';
+r = t;
+y = lsim(T,r,t);
+e = lsim(S,r,t);
+f = figure('Color','w','Position',[100 100 920 325]);
+tiledlayout(1,2,'TileSpacing','compact','Padding','compact');
+nexttile;
+plot(t,r,'k:','LineWidth',1.8); hold on
+plot(t,y,'-','Color',blue,'LineWidth',2);
+plot([4 4],[y(end) r(end)],'k-','LineWidth',1.3);
+plot(4*[1 1],[y(end) r(end)],'k+','MarkerSize',7);
+text(4.09,(r(end)+y(end))/2,sprintf('%.2f',e(end)),'FontSize',14);
+grid on; xlim([0 4.7]); xticks(0:4); ylim([0 4.3]); ylabel('Amplitude'); xlabel('Time (s)');
+legend('r(t)  reference','y(t)  output','Location','northwest'); set(gca,'FontSize',14);
+nexttile;
+plot(t,e,'--','Color',rust,'LineWidth',2); hold on
+yline(1/Kv,'k:','LineWidth',1.6);
+grid on; xlim(t([1 end])); ylim([0 .58]); ylabel('Tracking error'); xlabel('Time (s)');
+legend('e(t) = r(t) - y(t)','Prediction  1/K_v','Location','southeast'); set(gca,'FontSize',14);
+saveplot(f,out,'n03_type1_ramp');
+end
+function plot_closed_loop_bode(out,name,T,S,w,magLimits,phaseLimits)
+blue = [0.08 0.33 0.52];
+rust = [0.65 0.22 0.07];
+output = squeeze(freqresp(T,w));
+trackingError = squeeze(freqresp(S,w));
+f = figure('Color','w','Position',[100 100 920 300]);
+tiledlayout(1,2,'TileSpacing','compact','Padding','compact');
+nexttile;
+semilogx(w,20*log10(abs(output)),'-','Color',blue,'LineWidth',2); hold on
+semilogx(w,20*log10(abs(trackingError)),'--','Color',rust,'LineWidth',2);
+grid on; xlim(w([1 end])); ylim(magLimits); ylabel('Magnitude (dB)'); xlabel('Frequency (rad/s)');
+legend('T (output)','S (error)','Location','southwest'); set(gca,'FontSize',14);
+nexttile;
+semilogx(w,angle(output)*180/pi,'-','Color',blue,'LineWidth',2); hold on
+semilogx(w,angle(trackingError)*180/pi,'--','Color',rust,'LineWidth',2);
+grid on; xlim(w([1 end])); ylim(phaseLimits);
+yticks(45*ceil(phaseLimits(1)/45):45:phaseLimits(2));
+ylabel('Phase (deg)'); xlabel('Frequency (rad/s)'); set(gca,'FontSize',14);
+saveplot(f,out,name);
 end
 function arrow(a,b)
 quiver(a(1),a(2),b(1)-a(1),b(2)-a(2),0,'k','LineWidth',1.5,'MaxHeadSize',.15);
