@@ -28,7 +28,9 @@
 # Class Activities
 - [Class Activities](./content/class-activities.md)
     - [Root Locus, One Rule at a Time](./content/class-activities/root-locus-five-rules.md)
+        - [Answers](./content/class-activities/root-locus-five-rules-answers.md)
     - [Root locus: read, predict, and check](./content/class-activities/root-locus-gain-design.md)
+        - [Answers](./content/class-activities/root-locus-gain-design-answers.md)
 
 ---
 
@@ -80,6 +82,10 @@
     - [11/05/2026](./content/class-notes/20261105.md)
     - [11/10/2026](./content/class-notes/20261110.md)
     - [11/12/2026](./content/class-notes/20261112.md)
+    - [11/17/2026](./content/class-notes/20261117.md)
+    - [11/19/2026](./content/class-notes/20261119.md)
+    - [11/24/2026](./content/class-notes/20261124.md)
+    - [11/26/2026](./content/class-notes/20261126.md)
     - [12/1/2026](./content/class-notes/20261201.md)
     - [12/3/2026](./content/class-notes/20261203.md)
     - [12/8/2026](./content/class-notes/20261208.md)
