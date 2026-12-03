@@ -18,7 +18,10 @@
         - [Solutions](./content/assignments/ps4/ps4-answers.md)
         - [Midterm Formula Sheet](./content/assignments/ps4/formula-sheet.md)
     - [Problem Set 5](./content/assignments/ps5/ps5.md)
+        - [Solutions](./content/assignments/ps5/ps5-answers.md)
     - [Midterm Exam Reattempt](./content/assignments/midterm-reattempt/midterm-reattempt.md)
+    - [Problem Set 6](./content/assignments/ps6/ps6.md)
+    - [Extra Credit](./content/assignments/ec/ec.md)
 
 ---
 
@@ -47,7 +50,17 @@
     - [Root Locus II: Illustrative Loci and Gain Selection](./content/book-notes/root-locus-gain-design_student.md)
     - [Root Locus III: PD and Lead](./content/book-notes/root-locus-lead-pd_student.md)
     - [Root Locus IV: Lag, PI, and Extensions](./content/book-notes/root-locus-lag-pi_student.md)
-
+    - [Frequency Response I](./content/book-notes/frequency-response_student.md)
+    - [Frequency Response II: Bode Plots](./content/book-notes/frequency-response-bode_student.md)
+    - [Frequency Response III: Steady-State Errors](./content/book-notes/frequency-response-steady-state-errors_student.md)
+    - [Frequency Response IV: Neutral Stability](./content/book-notes/frequency-response-neutral-stability_student.md)
+    - [Frequency Response V: Nyquist Plots](./content/book-notes/frequency-response-nyquist_student.md)
+    - [Frequency Response VI: Stability Margins](./content/book-notes/frequency-response-stability-margins_student.md)
+    - [Frequency Response VII: Gain & Phase]()
+    - [Frequency Response VIII: Closed-Loop]()
+    - [Frequency Response IX: PD & Lead Compensation]()
+    - [Frequency Response X: PI & Lag Compensation]()
+    - [Frequency Response XI: PID Design]()
 - [Class Notes](./content/class-notes.md)
     - [09/10/2026](./content/class-notes/20260910.md)
     - [09/15/2026](./content/class-notes/20260915.md)
@@ -67,6 +80,10 @@
     - [11/05/2026](./content/class-notes/20261105.md)
     - [11/10/2026](./content/class-notes/20261110.md)
     - [11/12/2026](./content/class-notes/20261112.md)
+    - [12/1/2026](./content/class-notes/20261201.md)
+    - [12/3/2026](./content/class-notes/20261203.md)
+    - [12/8/2026](./content/class-notes/20261208.md)
+    - [12/10/2026](./content/class-notes/20261210.md)
 
 ---
 
