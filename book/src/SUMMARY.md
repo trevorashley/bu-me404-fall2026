@@ -22,6 +22,8 @@
     - [Midterm Exam Reattempt](./content/assignments/midterm-reattempt/midterm-reattempt.md)
     - [Problem Set 6](./content/assignments/ps6/ps6.md)
     - [Extra Credit](./content/assignments/ec/ec.md)
+    - [Final Exam Study Guide](./content/assignments/final-study-guide/final-study-guide.md)
+        - [Final Formula Sheet](./content/assignments/final-study-guide/formula-sheet.md)
 
 ---
 
@@ -63,6 +65,7 @@
     - [Frequency Response IX: PD & Lead Compensation]()
     - [Frequency Response X: PI & Lag Compensation]()
     - [Frequency Response XI: PID Design]()
+    - [Control in the Real World: What Comes Next](./content/book-notes/control-in-the-real-world_student.md)
 - [Class Notes](./content/class-notes.md)
     - [09/10/2026](./content/class-notes/20260910.md)
     - [09/15/2026](./content/class-notes/20260915.md)

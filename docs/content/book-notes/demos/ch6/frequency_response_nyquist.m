@@ -50,6 +50,7 @@ if ~isfolder(out)
 end
 argumentFigure(out)
 feedbackFigure(out)
+triplePoleFigure(out)
 for i = 1:4
     responseFigure(out,report.examples{i},i)
     if ismember(i,[2 3])
@@ -195,11 +196,12 @@ if m(1)==0
     v = [c.samples(1) v c.samples(end)];
 end
 directed(v,'-',blue,.48); directed(conj(fliplr(v)),'--',orange,.53)
-gains = { [1 -.5 -2], [.5 4], [.5 2], 1 };
+gains = { 1, [.5 4], [.5 2], 1 };
+critRed = [.76 .14 .14];
 for K = gains{i}
-    cp = -1/K; plot(cp,0,'kx','MarkerSize',10,'LineWidth',1.7);
-    text(cp,-.08,sprintf('K=%g',K),'HorizontalAlignment','center', ...
-        'VerticalAlignment','top','FontSize',10);
+    cp = -1/K; plot(cp,0,'+','Color',critRed,'MarkerSize',11,'LineWidth',1.9);
+    text(cp,-.09,sprintf('-1/K=%g\n(K=%g)',cp,K),'HorizontalAlignment','center', ...
+        'VerticalAlignment','top','FontSize',9.5,'Color',critRed);
 end
 for j = 1:numel(m)
     if isfinite(m(j)) && m(j)>0
@@ -210,7 +212,7 @@ for j = 1:numel(m)
     end
     plot(axG,real(c.samples(j)),imag(c.samples(j)),symbols{j},'Color',blue,'MarkerSize',7);
 end
-bounds = {[-1.4 2.55 -.95 .95],[-2.35 .35 -1.2 1.2], ...
+bounds = {[-1.45 1.25 -.85 .85],[-2.35 .35 -1.2 1.2], ...
     [-2.35 .35 -1.2 1.2],[-1.35 3.45 -2 2]};
 axis(axG,bounds{i}); title(axG,'G plane: solid +ω, dashed −ω');
 labels = {'0, 0.5, 1, 2, ∞','0.1, 0.5, 1, 2, 10', ...
@@ -277,4 +279,77 @@ else
     plot(-1,0,'ko'); title('Increasing positive gain from poles at 0 and +10')
 end
 grid on; finish(f,out,sprintf('ex6%02d_locus',i+7))
+end
+
+function triplePoleFigure(out)
+% Three real LHP poles: G(s) = 1/(s+1)^3 showing gain-induced instability without an integrator.
+f = figure('Color','w','Position',[60 60 1120 560]);
+tiles = tiledlayout(2,2,'TileSpacing','compact','Padding','compact');
+w = logspace(-2,2.2,3000);
+mag = 1./(1+w.^2).^1.5;
+phase = -3*atand(w);
+m = [0 1/sqrt(3) 1 sqrt(3) Inf];
+mFin = m(isfinite(m) & m>0);
+mMag = 1./(1+mFin.^2).^1.5;
+mPhase = -3*atand(mFin);
+samples = [1, 1./(1+1i*mFin).^3, 0];
+blue = [0 .34 .62]; orange = [.74 .32 .08]; critRed = [.76 .14 .14];
+symbols = {'o','s','^','d','v'};
+
+% Top-left: Bode magnitude
+axMag = nexttile(1); semilogx(w,mag,'Color',blue,'LineWidth',1.5); hold on
+set(gca,'YScale','log'); grid on; ylabel('|G|'); title('Magnitude (linear ratio)');
+for j = 1:numel(mFin)
+    plot(axMag,mFin(j),mMag(j),symbols{j+1},'Color',blue,'MarkerSize',7);
+end
+
+% Bottom-left: Bode phase
+axPhase = nexttile(3); semilogx(w,phase,'Color',blue,'LineWidth',1.5); hold on
+grid on; yline(-180,':','Color',[.5 .5 .5]);
+ylabel('Phase (deg)'); xlabel('Frequency (rad/s)'); title('Continuous phase');
+ylim([-280 10]); yticks([-270 -180 -90 0]);
+for j = 1:numel(mFin)
+    plot(axPhase,mFin(j),mPhase(j),symbols{j+1},'Color',blue,'MarkerSize',7);
+end
+
+% Top-right: Full Nyquist plot
+v = [1, 1./(1+1i*w).^3, 0];
+vNeg = conj(fliplr(v));
+axFull = nexttile(2); plane('Re G','Im G');
+directed(v,'-',blue,.44); directed(vNeg,'--',orange,.56);
+for j = 1:numel(m)
+    plot(axFull,real(samples(j)),imag(samples(j)),symbols{j},'Color',blue,'MarkerSize',7);
+end
+rectangle('Position',[-0.30 -0.10 0.36 0.20],'EdgeColor',[.45 .45 .45],'LineStyle','--','LineWidth',0.9);
+axis(axFull,[-0.45 1.15 -0.78 0.78]);
+title(axFull,'Full Nyquist plot (solid +\omega, dashed -\omega)');
+
+% Bottom-right: Zoom around negative real-axis crossing at -1/8
+axZoom = nexttile(4); plane('Re G','Im G');
+plot(axZoom,real(v),imag(v),'-','Color',blue,'LineWidth',1.6);
+plot(axZoom,real(vNeg),imag(vNeg),'--','Color',orange,'LineWidth',1.6);
+% Clear upward arrows on both branches near the -1/8 crossing
+pPos0 = 1/(1+1i*1.42)^3; pPos1 = 1/(1+1i*1.58)^3;
+quiver(axZoom,real(pPos0),imag(pPos0),real(pPos1-pPos0),imag(pPos1-pPos0),0, ...
+    'Color',blue,'LineWidth',1.8,'MaxHeadSize',1.2);
+pNeg0 = conj(pPos1); pNeg1 = conj(pPos0);
+quiver(axZoom,real(pNeg0),imag(pNeg0),real(pNeg1-pNeg0),imag(pNeg1-pNeg0),0, ...
+    'Color',orange,'LineWidth',1.8,'MaxHeadSize',1.2);
+plot(axZoom,-0.125,0,'d','Color',blue,'MarkerSize',7,'LineWidth',1.4);
+text(axZoom,-0.125,0.024,'-1/8','HorizontalAlignment','center','VerticalAlignment','bottom','FontSize',9.5,'Color',blue);
+for K = [4 16]
+    cp = -1/K;
+    plot(axZoom,cp,0,'+','Color',critRed,'MarkerSize',11,'LineWidth',1.9);
+    yOff = -0.022;
+    if K == 16
+        yOff = -0.032;
+    end
+    text(axZoom,cp,yOff,sprintf('-1/K=%g\n(K=%g)',cp,K),'HorizontalAlignment','center', ...
+        'VerticalAlignment','top','FontSize',9,'Color',critRed);
+end
+axis(axZoom,[-0.31 0.05 -0.10 0.10]); axis normal; grid on;
+title(axZoom,'Zoom at crossing: both branches cross upward at -1/8');
+
+title(tiles,'G(s) = 1/(s+1)^3    |    ○  □  △  ◇  ▽   in order:  0, 1/√3, 1, √3, ∞  rad/s');
+finish(f,out,'triple_pole')
 end
